@@ -1,36 +1,40 @@
-from flask import Flask, request
+import functions_framework
+import os
+from twilio.rest import Client
 
-# Create a Flask app instance
-app = Flask(__name__)
-
-# Define a route that responds to HTTP GET requests
-@app.route('/', methods=['GET'])
-def hello_world():
-    """
-    A simple function that returns a "Hello, World!" message for GET requests,
-    and processes POST requests to print "success".
-    """
-    if request.method == 'POST':
-        print("success")
-        return "success", 200
-    return "Hello, World!", 200
-
-# This is the entry point for the Firebase Function.
-# The function name must match the name you configure in your firebase.json.
+@functions_framework.http
 def main(request):
     """
     Firebase Cloud Function entry point.
     """
-    # Flask's app.test_request_context() creates a request context from a WSGI
-    # environment. We use it here to simulate a request to the Flask app.
-    with app.test_request_context(path=request.full_path,
-                                  method=request.method,
-                                  headers=request.headers,
-                                  data=request.get_data()):
-        # The actual request handling is done by the Flask app's full_dispatch_request() method.
-        # This will match the route and call the corresponding view function.
-        response = app.full_dispatch_request()
-        # The response from Flask is a werkzeug.wrappers.Response object.
-        # We need to convert it to a tuple of (response_data, status_code, headers)
-        # that Firebase Cloud Functions can understand.
-        return response.get_data(as_text=True), response.status_code, response.headers
+    if request.method == 'POST':
+        # Your Account SID and Auth Token from twilio.com/console
+        # It's recommended to set these as environment variables in your Cloud Function settings
+        account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
+        auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
+        
+        # The phone number you bought from Twilio
+        twilio_phone_number = os.environ.get("TWILIO_PHONE_NUMBER")
+        
+        # The phone number you want to send the text to
+        to_phone_number = os.environ.get("TO_PHONE_NUMBER")
+
+        if not all([account_sid, auth_token, twilio_phone_number, to_phone_number]):
+            print("Missing Twilio environment variables")
+            return "Server configuration error", 500
+
+        client = Client(account_sid, auth_token)
+
+        try:
+            message = client.messages.create(
+                to=to_phone_number,
+                from_=twilio_phone_number,
+                body="Button was pressed!")
+            
+            print(f"Message sent with SID: {message.sid}")
+            return "Message sent successfully!", 200
+        except Exception as e:
+            print(f"Error sending message: {e}")
+            return "Failed to send message", 500
+
+    return "Hello, World!", 200
