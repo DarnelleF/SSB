@@ -1,15 +1,14 @@
-import functions_framework
+from flask import Flask, request
 import os
 from twilio.rest import Client
 
-@functions_framework.http
-def main(request):
-    """
-    Firebase Cloud Function entry point.
-    """
+app = Flask(__name__)
+
+@app.route('/', methods=['POST', 'GET'])
+def handle_request():
     if request.method == 'POST':
         # Your Account SID and Auth Token from twilio.com/console
-        # It's recommended to set these as environment variables in your Cloud Function settings
+        # It's recommended to set these as environment variables
         account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
         auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
         
@@ -36,5 +35,8 @@ def main(request):
         except Exception as e:
             print(f"Error sending message: {e}")
             return "Failed to send message", 500
+    else:
+        return "Server is running!", 200
 
-    return "Hello, World!", 200
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=80)

@@ -1,0 +1,14 @@
+[Unit]
+Description=Panic Button Server Service
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__PROJECT_PATH__
+ExecStart=__PROJECT_PATH__/.venv/bin/python3 __PROJECT_PATH__/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

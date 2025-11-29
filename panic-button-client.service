@@ -1,0 +1,14 @@
+[Unit]
+Description=Panic Button Client Service
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/PanicButton
+ExecStart=/usr/bin/python3 /home/pi/PanicButton/client.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
